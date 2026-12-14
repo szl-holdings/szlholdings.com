@@ -23,6 +23,10 @@ Company domain-of-record page for SZL Holdings, served by GitHub Pages from the 
 - Pages publishes the repository root as-is, so every tracked file is public. `.gitignore` keeps bytecode and build
   output out of the tree.
 
+## Scope and data boundary
+
+Clinical scope is UNKNOWN, including whether the repository is not for clinical use. GitHub Pages publishes the repository root as-is, so every tracked file is public. The `/pypi/` page is a published-only, allowlisted public projection of the private canonical `szl-holdings/szl-org-health` manifest; unpublished, held, internal, and third-party project identities are omitted.
+
 ## Status (rechecked 2026-11-17): domain not yet on GitHub Pages
 
 The Pages build deploys, but the apex `A` record at the current DNS host (Google Cloud DNS; registrar Squarespace
@@ -60,6 +64,14 @@ gate and generator remain byte-for-byte mirrors; the release contract (`release-
 provenance comment prepended. `MIRROR.json` records the source commit and mirror time. This is a
 dated source snapshot, not a claim of current PyPI version or independent attestation status.
 Refresh only from a clean checkout that can read the private canonical source:
+
+## What this is NOT
+
+- As of the 2026-11-17 readback, `https://szlholdings.com/` did not serve this page; the observation was point-in-time, not continuous monitoring.
+- The `www.szlholdings.com` redirect is not established by the excerpt; it redirects only once its CNAME exists.
+- The `/pypi/` mirror is not a claim of current PyPI version or independent attestation status; it is a dated source snapshot.
+- Mirror refresh is not supported from an arbitrary checkout; it requires a clean checkout that can read the private canonical source.
+- The Pages records must not be proxied; they must stay DNS-only for GitHub to issue the certificate.
 
 ```
 python3 tools/mirror_pypi_governance.py /path/to/szl-org-health
