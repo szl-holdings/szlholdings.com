@@ -101,7 +101,7 @@ python3 -m unittest discover -s tests -v   # tests for the three tools and repos
 With pytest instead: `python3 -m pip install -e '.[test]' && python3 -m pytest`. `pyproject.toml` describes no
 installable package; it only provides that test environment and is marked `Private :: Do Not Upload`.
 
-The scheduled and manual live check compares the apex, developer, investor, package and security-contact responses with the exact Git blobs for the checked-out revision. Each route must return HTTP 200, its expected media type and the committed bytes over verified HTTPS within 30 seconds. The log records timing and digest evidence per route. A revision mismatch can indicate a deployment still propagating. Run it from a Git checkout with `python3 tools/verify_live_site.py`. The transport uses curl, and the local TLS tests use OpenSSL.
+The scheduled and manual live check compares the apex, developer, investor, package and security-contact responses with the exact Git blobs for the default-branch revision checked out by the live job, including on manual dispatch from another ref. Each route must return HTTP 200, its expected media type and the committed bytes over verified HTTPS within 30 seconds. The log records timing and digest evidence per route. A revision mismatch can indicate a deployment still propagating. Run it from a Git checkout with `python3 tools/verify_live_site.py`. The transport uses curl, and the local TLS tests use OpenSSL.
 
 CI: `verify` runs the structural checks and the unit tests on every pull request and every push to `main`
 (`structural`), and the drift check and the live HTTPS probe on Mondays and on manual dispatch (`drift`, `live`).

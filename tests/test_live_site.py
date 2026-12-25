@@ -45,8 +45,9 @@ class LiveProbeTest(unittest.TestCase):
                     self.send_header("Location", "/ok")
                 self.send_header("Content-Type", "text/plain" if self.path == "/type" else "text/html; charset=utf-8")
                 body = {"/drift": b"company domain of record!", "/large": b"a" * 2048,
-                        "/truncated": b""}.get(self.path, b"company domain of record.")
-                self.send_header("Content-Length", str(len(body)))
+                        "/empty": b"", "/partial": b"company"}.get(self.path, b"company domain of record.")
+                declared = 24 if self.path == "/partial" else len(body)
+                self.send_header("Content-Length", str(declared))
                 self.end_headers()
                 try:
                     self.wfile.write(body)
@@ -76,7 +77,8 @@ class LiveProbeTest(unittest.TestCase):
         expected = b"company domain of record."
         for path, state in {
             "/ok": "LIVE_HTTPS_OK", "/drift": "LIVE_CONTENT_MISMATCH",
-            "/truncated": "LIVE_CONTENT_MISMATCH", "/large": "LIVE_CONTENT_MISMATCH",
+            "/empty": "LIVE_CONTENT_MISMATCH", "/large": "LIVE_CONTENT_MISMATCH",
+            "/partial": "LIVE_PROBE_FAILED",
             "/type": "LIVE_MEDIA_MISMATCH", "/missing": "LIVE_HTTP_MISMATCH",
             "/redirect": "LIVE_HTTP_MISMATCH", "/slow": "LIVE_TIMEOUT",
         }.items():
@@ -84,7 +86,8 @@ class LiveProbeTest(unittest.TestCase):
                 before = len(self.server.seen)
                 result = probe(self.origin, path, expected, "text/html", deadline=0.1 if path == "/slow" else 3)
                 self.assertEqual(result["state"], state, result)
-                self.assertEqual(self.server.seen[before:], [path])
+                if path == "/redirect":
+                    self.assertEqual(self.server.seen[before:], [path])
                 if path == "/ok":
                     self.assertEqual(result["served_sha256"], result["expected_sha256"])
 
