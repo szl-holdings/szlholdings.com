@@ -1,0 +1,53 @@
+name: Pages PR validation
+
+# The managed Pages build only runs after publication to main.
+# Build the same .nojekyll root for review, without uploading or deploying it.
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Build the Pages archive and verify its extracted site
+        shell: python
+        run: |
+          import os
+          import sys
+          import tarfile
+          from pathlib import Path
+          from tempfile import TemporaryDirectory
+
+          def pages_entry(entry):
+              # Match the .git and .github exclusions in upload-pages-artifact.
+              if Path(entry.name).name in {".git", ".github"}:
+                  return None
+              if not (entry.isfile() or entry.isdir()):
+                  raise ValueError(f"Unsupported Pages entry: {entry.name}")
+              return entry
+
+          with TemporaryDirectory(dir=os.environ["RUNNER_TEMP"]) as work:
+              archive = Path(work) / "artifact.tar"
+              site = Path(work) / "site"
+              with tarfile.open(archive, "w") as package:
+                  package.add(".", arcname=".", filter=pages_entry)
+              with tarfile.open(archive, "r") as package:
+                  package.extractall(site, filter="data")
+
+              sys.path.insert(0, str(site / "tools"))
+              import render_packages
+              import verify_site
+
+              if verify_site.main():
+                  sys.exit("Packaged site verification failed")
+              sys.exit(render_packages.main(["--check"]))
