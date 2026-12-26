@@ -53,7 +53,7 @@ to its own addresses. Cut-over, in order:
    (or set the records above at the current DNS host instead).
 2. Repository settings → Pages: the custom domain is already `szlholdings.com` (the Pages deploy reports the
    environment URL `http://szlholdings.com/`); once GitHub has issued the certificate, tick **Enforce HTTPS**.
-3. Actions → `verify` → *Run workflow*: the `live` job must pass (`live: page and security.txt served over HTTPS`).
+3. Actions → `verify` → *Run workflow*: the `live` job must pass (`LIVE_HTTPS_OK` for all five canonical routes).
 
 ## /pypi/ public mirror
 
@@ -100,6 +100,8 @@ python3 -m unittest discover -s tests -v   # tests for the three tools and repos
 
 With pytest instead: `python3 -m pip install -e '.[test]' && python3 -m pytest`. `pyproject.toml` describes no
 installable package; it only provides that test environment and is marked `Private :: Do Not Upload`.
+
+The scheduled and manual live check compares the apex, developer, investor, package and security-contact responses with the exact Git blobs for the default-branch revision checked out by the live job, including on manual dispatch from another ref. Each route must return HTTP 200, its expected media type and the committed bytes over verified HTTPS within 30 seconds. The log records timing and digest evidence per route. A revision mismatch can indicate a deployment still propagating. Run it from a Git checkout with `python3 tools/verify_live_site.py`. The transport uses curl, and the local TLS tests use OpenSSL.
 
 CI: `verify` runs the structural checks and the unit tests on every pull request and every push to `main`
 (`structural`), and the drift check and the live HTTPS probe on Mondays and on manual dispatch (`drift`, `live`).
