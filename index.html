@@ -66,6 +66,12 @@
   .note code, .card code { font: 0.9em ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--text); background: var(--surface-2); padding: 0.1em 0.35em; border-radius: 4px; }
   footer { border-top: 1px solid var(--border); padding: 1.5rem 0 2.5rem; color: var(--ghost); font-size: 0.875rem; display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
   footer a { color: var(--sub); }
+  .pilot { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.5rem; padding: 1.25rem; border: 1px solid var(--border); border-left: 3px solid var(--accent-strong); background: var(--surface); border-radius: 10px; }
+  .pilot-copy { flex: 1 1 24rem; min-width: 0; }
+  .pilot h2 { color: var(--text); margin: 0 0 .3rem; font-size: 1.15rem; text-transform: none; letter-spacing: normal; }
+  .pilot p { margin: 0; font-size: .95rem; color: var(--sub); }
+  .pilot .apply { display: inline-block; padding: .75rem 1.05rem; border-radius: 6px; font-weight: 600; background: var(--accent); color: var(--bg); }
+  .pilot a:focus-visible { outline-offset: 4px; }
   @media (max-width: 640px) { th:nth-child(2), td:nth-child(2) { display: none; } nav { gap: 0.9rem; } }
   @media (prefers-reduced-motion: no-preference) { a { transition: color 120ms ease; } }
 </style>
@@ -86,6 +92,14 @@
 <main>
   <h1>Governed AI infrastructure, published as small, verifiable pieces.</h1>
   <p class="lede">SZL Holdings builds the proof layer beneath consequential AI: signed DSSE receipts, policy gates, provenance control and evidence tooling. This page is the company's domain of record. It exists so that every public surface below can be traced back to one owner.</p>
+
+  <section class="pilot" aria-labelledby="pilot-heading">
+    <div class="pilot-copy">
+      <h2 id="pilot-heading">Try A11oy on one workflow</h2>
+      <p>Choose an AI workflow and define which actions need approval. The 30-day Governed Evidence Pilot costs $15,000 flat. <a href="https://a-11-oy.com/pricing">See pricing and scope</a>.</p>
+    </div>
+    <a class="apply" href="https://a-11-oy.com/pricing#pilot-request">Request a pilot <span aria-hidden="true">→</span></a>
+  </section>
 
   <h2>Where things live</h2>
   <div class="grid">
