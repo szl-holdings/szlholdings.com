@@ -27,14 +27,14 @@ Company domain-of-record page for SZL Holdings, served by GitHub Pages from the 
 
 Clinical scope is UNKNOWN, including whether the repository is not for clinical use. GitHub Pages publishes the repository root as-is, so every tracked file is public. The `/pypi/` page is a published-only, allowlisted public projection of the private canonical `szl-holdings/szl-org-health` manifest; unpublished, held, internal, and third-party project identities are omitted.
 
-## Status (rechecked 2026-11-17): domain not yet on GitHub Pages
+## Historical status on 2026-11-17
 
 The Pages build deploys, but the apex `A` record at the current DNS host (Google Cloud DNS; registrar Squarespace
 Domains) points at `34.111.179.208`, not GitHub Pages, so `https://szlholdings.com/` does not serve this page. A bounded Windows readback on 2026-11-17 at 19:38 UTC returned that A record and a TLS handshake failure; this is a point-in-time observation, not continuous monitoring. The
 `live` job in `verify` (Mondays and on manual dispatch) fails closed until it does
 ([last run, 2026-11-04](https://github.com/szl-holdings/szlholdings.com/actions/runs/41861152725):
 `curl: (35) TLS connect error`).
-A Cloudflare zone holding the records below (all DNS-only) is staged and waits for the nameserver switch.
+A Cloudflare zone with DNS-only records was reported as staged at that time.
 
 ## DNS contract
 
@@ -46,14 +46,36 @@ A Cloudflare zone holding the records below (all DNS-only) is staged and waits f
 | MX / TXT (SPF, DKIM) | `@`, `google._domainkey` | unchanged, Google Workspace |
 | TXT (DMARC) | `_dmarc` | `v=DMARC1; p=none` (monitor-only) in the staged Cloudflare zone |
 
-The Pages records must stay **DNS-only** (not proxied): GitHub issues the certificate only when the hostname resolves
-to its own addresses. Cut-over, in order:
+## DNS review before a Pages migration
 
-1. Squarespace Domains → `szlholdings.com` → nameservers: the two Cloudflare nameservers shown for the staged zone
-   (or set the records above at the current DNS host instead).
-2. Repository settings → Pages: the custom domain is already `szlholdings.com` (the Pages deploy reports the
-   environment URL `http://szlholdings.com/`); once GitHub has issued the certificate, tick **Enforce HTTPS**.
-3. Actions → `verify` → *Run workflow*: the `live` job must pass (`LIVE_HTTPS_OK` for all five canonical routes).
+The repository describes the Pages option. Confirm the hosting decision in
+[issue #26](https://github.com/szl-holdings/szlholdings.com/issues/26) and read the current provider state
+before considering any change. The earlier staging note is historical. Keep the current nameservers in
+place during a web-only change. A nameserver move requires a separate review of delegation, DNSSEC,
+the full zone, and the rollback plan.
+
+Compare complete, normalized, operator-supplied inventories outside the checkout. Every tracked file here is
+public. Never commit provider exports or paste them in CI logs.
+
+```sh
+python3 tools/pages_plan.py < /private/path/to/plan.json
+```
+
+Use one UTF-8 JSON object up to 4 MiB with exactly `before`, `after` and `selectors`. The last is a nonempty
+list of all active DKIM selector labels. Both snapshots have these fields.
+
+- `zone` must equal `szlholdings.com`, `complete` must be the boolean `true`, and `records` contains one row per value.
+- Each row has a lowercase relative `name` (`@` for the apex), uppercase `type`, string `value` and boolean
+  `proxied`. Use absolute MX and CNAME targets with a trailing dot. Join TXT chunks without presentation quotes.
+  Include integer `priority` for MX and preserve optional integer `ttl` consistently. Do not omit unsupported
+  records to make the plan pass. See `tests/test_pages_plan.py` for synthetic inputs.
+
+The comparison permits only the documented apex addresses and DNS-only www alias. Missing mail evidence,
+changed protected records, ambiguous input and direct mail dependencies on changed addresses block the
+plan. Resolve missing DMARC evidence separately before resubmitting. Exit 2 means blocked. Exit 0 only
+means the supplied snapshots match this policy. The tool cannot authenticate exports, discover selectors,
+resolve indirect dependencies, validate mail delivery or authorize a change. Review those independently.
+After an approved migration, verify certificate issuance, HTTPS enforcement, all five live paths and mail delivery.
 
 ## /pypi/ public mirror
 
@@ -95,7 +117,7 @@ Standard library only, nothing to install:
 ```
 python3 tools/verify_site.py               # structural checks: markup, no third-party requests, local links, sitemap, CNAME, security.txt
 python3 tools/render_packages.py --check   # the package table matches the mirrored manifest
-python3 -m unittest discover -s tests -v   # tests for the three tools and repository hygiene
+python3 -m unittest discover -s tests -v   # tests for the site tools and repository hygiene
 ```
 
 With pytest instead: `python3 -m pip install -e '.[test]' && python3 -m pytest`. `pyproject.toml` describes no
